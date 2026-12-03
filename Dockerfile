@@ -17,7 +17,8 @@ COPY app/ app/
 COPY scripts/ scripts/
 
 # -O0 keeps every function as its own frame, with a frame pointer. At -O1 and
-# above, GCC 14 drops the frame pointer in leaf functions, and perf then skips
+# above, GCC 14.2 drops the frame pointer in leaf functions, even with
+# -mno-omit-leaf-frame-pointer, and perf then skips
 # their caller.
 RUN gcc -O0 -g -fno-omit-frame-pointer -o /usr/local/bin/checkout app/checkout.c
 

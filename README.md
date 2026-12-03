@@ -68,7 +68,7 @@ Things to look for:
 
 ## Notes
 
-- The program is compiled at `-O0` with frame pointers. At `-O1` and above, GCC 14 omits the frame pointer in leaf functions, and `perf` then drops their caller from the stack: `checksum` appears directly under `handle_request`.
+- The program is compiled at `-O0` with frame pointers. At `-O1` and above, GCC 14.2 omits the frame pointer in leaf functions, even with `-fno-omit-frame-pointer -mno-omit-leaf-frame-pointer`, and `perf` then drops their caller from the stack: `compile_pattern` and `checksum` appear directly under `handle_request`.
 - `perf record -e cpu-clock` samples on CPU time, so it works on machines without hardware performance counters, such as many VMs.
 - `perf record --all-user` keeps kernel frames out of the graphs.
 - `perf script` runs with `-F` and no `period` field, so each sample counts once. Without it, `stackcollapse-perf.pl` weights each sample by its event period, and the graphs count the event's period, nanoseconds of CPU time for `cpu-clock`, rather than samples.
