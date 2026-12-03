@@ -1,0 +1,10 @@
+name: flame-graph-demo
+
+services:
+  profile:
+    build: .
+    # perf needs perf_event_open, which Docker's default seccomp profile and
+    # capabilities block. Privileged is the simplest way to allow it locally.
+    privileged: true
+    volumes:
+      - ./out:/out
