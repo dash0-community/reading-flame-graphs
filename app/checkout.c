@@ -9,6 +9,9 @@
 //     a CPU profile barely sees it, although it takes a large share of the
 //     wall-clock time.
 //   - load_catalog: runs once at startup, before any request.
+//
+// Built with -DCACHE_PATTERN, validate_cart compiles the pattern once and
+// reuses it. That is the "fix" the before-and-after comparison measures.
 
 #define _POSIX_C_SOURCE 199309L
 #include <stdint.h>
@@ -52,7 +55,17 @@ NOINLINE static uint64_t compile_pattern(void) {
 }
 
 NOINLINE static void validate_cart(void) {
+#ifdef CACHE_PATTERN
+    static int compiled;
+    static uint64_t pattern;
+    if (!compiled) {
+        pattern = compile_pattern();
+        compiled = 1;
+    }
+    sink ^= pattern;
+#else
     sink ^= compile_pattern();
+#endif
     SPIN(420);
     sink ^= checksum(payload, sizeof payload, 200);
 }

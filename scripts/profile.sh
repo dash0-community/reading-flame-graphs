@@ -6,11 +6,12 @@ mkdir -p "$out"
 cd "$out"
 rm -f perf.data* perf.script out.* *.svg
 
-echo "Recording on-CPU stacks at 99 Hz..."
+echo "Recording on-CPU stacks (cpu-clock) at 99 Hz..."
+# -e cpu-clock samples on CPU time, which works without hardware counters.
 # --all-user keeps kernel frames (interrupts, syscalls) out of the stacks, so
 # the graphs show only the program's own code.
 start=$(date +%s)
-perf record -F 99 -g --all-user -o perf.data -- checkout 1500
+perf record -e cpu-clock -F 99 -g --all-user -o perf.data -- checkout 1500
 end=$(date +%s)
 
 # Each sample's stack, in recorded order.

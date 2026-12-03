@@ -21,4 +21,10 @@ COPY scripts/ scripts/
 # their caller.
 RUN gcc -O0 -g -fno-omit-frame-pointer -o /usr/local/bin/checkout app/checkout.c
 
+# The same program with one change: the pattern is compiled once and cached.
+# It is installed under the same name, so both profiles have the same root
+# frame and their stacks line up in a diff.
+RUN mkdir -p /opt/cached/bin \
+ && gcc -O0 -g -fno-omit-frame-pointer -DCACHE_PATTERN -o /opt/cached/bin/checkout app/checkout.c
+
 CMD ["scripts/profile.sh"]
