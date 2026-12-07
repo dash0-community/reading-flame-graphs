@@ -8,3 +8,14 @@ services:
     privileged: true
     volumes:
       - ./out:/out
+
+  # Off-CPU profile of the same program. It uses a Fedora image because
+  # Fedora's glibc keeps frame pointers, so stacks from inside nanosleep reach
+  # their caller. See Dockerfile.offcpu.
+  offcpu:
+    build:
+      context: .
+      dockerfile: Dockerfile.offcpu
+    privileged: true
+    volumes:
+      - ./out:/out

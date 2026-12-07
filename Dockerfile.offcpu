@@ -1,0 +1,20 @@
+# Off-CPU capture only. Fedora builds glibc with frame pointers, so
+# frame-pointer unwinding from inside nanosleep reaches its caller,
+# wait_for_inventory. Debian's glibc omits them, and the stacks skip it.
+FROM fedora:43
+
+RUN dnf install -y --setopt=install_weak_deps=False perf gcc glibc-devel perl-interpreter perl-open curl tar \
+ && dnf clean all
+
+ARG FLAMEGRAPH_COMMIT=41fee1f99f9276008b7cd112fca19dc3ea84ac32
+RUN mkdir -p /opt/FlameGraph \
+ && curl -fsSL "https://codeload.github.com/brendangregg/FlameGraph/tar.gz/${FLAMEGRAPH_COMMIT}" \
+  | tar -xz --strip-components=1 -C /opt/FlameGraph
+ENV PATH="/opt/FlameGraph:${PATH}"
+
+WORKDIR /demo
+COPY app/ app/
+COPY scripts/ scripts/
+RUN gcc -O0 -g -fno-omit-frame-pointer -o /usr/local/bin/checkout app/checkout.c
+
+CMD ["scripts/offcpu.sh"]
