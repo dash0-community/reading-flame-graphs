@@ -1,2 +1,4 @@
 out/*
 !out/.gitkeep
+.env
+.DS_Store
